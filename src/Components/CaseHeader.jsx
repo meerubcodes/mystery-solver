@@ -1,4 +1,4 @@
-function CaseHeader({ title, story, score }) {
+function CaseHeader({ title, story, score , count , total }) {
   return (
     <header className="case-header">
       <p className="case-number">CASE #007</p>
@@ -11,6 +11,9 @@ function CaseHeader({ title, story, score }) {
 
       <div className="score">
         Score: {score}
+      </div>
+       <div className="score">
+        <p>Count {count}/{total}</p>
       </div>
     </header>
   )

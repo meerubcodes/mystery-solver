@@ -1,121 +1,211 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import CaseHeader from './components/CaseHeader'
+import ClueCard from './components/ClueCard'
+import SuspectCard from './components/SuspectCard'
+
+const caseData = {
+  title: 'The Missing Watch',
+  story:
+    'A valuable watch disappeared from Ali’s house during a small family gathering.',
+  suspects: [
+    {
+      id: 1,
+      name: 'Sara',
+      role: 'Family Friend',
+      description: 'Sara was sitting in the living room during the evening.'
+    },
+    {
+      id: 2,
+      name: 'Ahmed',
+      role: 'Neighbor',
+      description: 'Ahmed came to the house to return a borrowed book.'
+    },
+    {
+      id: 3,
+      name: 'Hamza',
+      role: 'Cousin',
+      description: 'Hamza was helping people in the kitchen.'
+    }
+  ],
+  clues: [
+    {
+      id: 1,
+      title: 'The Broken Window',
+      description:
+        'A small window near the study room was found open, but there was no broken glass.',
+    },
+    {
+      id: 2,
+      title: 'The Muddy Footprint',
+      description:
+        'A muddy footprint was found near the study room. It looked like a size 9 shoe.',
+    },
+    {
+      id: 3,
+      title: 'The Security Camera',
+      description:
+        'The security camera stopped recording for almost ten minutes during the evening.',
+    },
+    {
+      id: 4,
+      title: 'The Shoes',
+      description:
+        'Ahmed was wearing size 9 shoes, and there was fresh mud on them.',
+    }
+  ],
+  solution: 2
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [selectedSuspect, setSelectedSuspect] = useState(null)
+  const [investigatedClues, setInvestigatedClues] = useState([])
+  const [caseSolved, setCaseSolved] = useState(false)
+  const [wrongAnswer, setWrongAnswer] = useState(false)
+  const [score, setScore] = useState(0)
+  const [newClueMessage, setNewClueMessage] = useState(false)
+
+  const resultRef = useRef(null)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setNewClueMessage(true)
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [])
+
+  const investigateClue = useCallback((clueId) => {
+    setInvestigatedClues((previousClues) => {
+      if (previousClues.includes(clueId)) {
+        return previousClues
+      }
+
+      return [...previousClues, clueId]
+    })
+  }, [])
+   
+ 
+
+  const selectSuspect = useCallback((suspectId) => {
+    setSelectedSuspect(suspectId)
+    setWrongAnswer(false)
+  }, [])
+
+  const solveCase = () => {
+    if (selectedSuspect === null) {
+      return
+    }
+
+    if (selectedSuspect === caseData.solution) {
+      setCaseSolved(true)
+      setScore(100)
+
+      setTimeout(() => {
+        resultRef.current?.scrollIntoView({
+          behavior: 'smooth'
+        })
+      }, 100)
+    } else {
+      setWrongAnswer(true)
+      setScore(0)
+    }
+  }
+
+  const resetCase = () => {
+    setSelectedSuspect(null)
+    setInvestigatedClues([])
+    setCaseSolved(false)
+    setWrongAnswer(false)
+    setScore(0)
+    setNewClueMessage(false)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <main className="app">
+      <CaseHeader
+        title={caseData.title}
+        story={caseData.story}
+        score={score}
+        count = {investigatedClues.length}
+      />
+
+      {newClueMessage && !caseSolved && (
+        <div className="new-clue-message">
+          🔎 Detective! New evidence may help you solve the case.
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+      )}
+
+      <section className="section">
+        <h2>🔎 Evidence</h2>
+
+        <div className="clues-grid">
+          {caseData.clues.map((clue) => (
+            <ClueCard
+              key={clue.id}
+              clue={clue}
+              isInvestigated={investigatedClues.includes(clue.id)}
+              onInvestigate={investigateClue}
+            />
+          ))}
         </div>
+      </section>
+
+      <section className="section">
+        <h2>👥 Suspects</h2>
+
+        <div className="suspects-grid">
+          {caseData.suspects.map((suspect) => (
+            <SuspectCard
+              key={suspect.id}
+              suspect={suspect}
+              isSelected={selectedSuspect === suspect.id}
+              onSelect={selectSuspect}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="solve-section">
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          className="solve-button"
+          onClick={solveCase}
+          disabled={caseSolved}
         >
-          Count is {count}
+          🔐 Solve Case
         </button>
+
+        {selectedSuspect === null && (
+          <p className="hint">
+            Select a suspect before solving the case.
+          </p>
+        )}
+
+        {wrongAnswer && (
+          <div className="wrong-result">
+            ❌ Wrong suspect! Look carefully at the evidence.
+          </div>
+        )}
+
+        {caseSolved && (
+          <div className="success-result" ref={resultRef}>
+            <h2>🎉 Case Solved!</h2>
+            <p>
+              Excellent detective work! You identified the correct suspect.
+            </p>
+            <p className="final-score">
+              Your Score: {score}/100
+            </p>
+
+            <button
+              className="reset-button"
+              onClick={resetCase}
+            >
+              🔄 Solve Again
+            </button>
+          </div>
+        )}
       </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    </main>
   )
 }
 
