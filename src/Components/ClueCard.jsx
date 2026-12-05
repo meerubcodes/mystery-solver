@@ -1,11 +1,13 @@
-import { memo } from 'react'
+import { memo , useState } from 'react'
+
 
 const ClueCard = memo(function ClueCard({
   clue,
   isInvestigated,
   onInvestigate ,
-  moreInfo
+
 }) {
+  const [showDetails , setShowDetails] = useState(false)
   return (
     <article className={`clue-card ${isInvestigated ? 'investigated' : ''}`}>
       <div className="clue-top">
@@ -30,7 +32,13 @@ const ClueCard = memo(function ClueCard({
           Investigate
         </button>
       )}
-      <button className='investigate-button' onClick={moreInfo}>View Details</button>
+        <button className='investigate-button' onClick={()=>setShowDetails(!showDetails)}>{showDetails ? 'Hide Details' : 'View Details'}</button>
+      
+      {showDetails &&(
+        <p>{clue.info}</p>
+      )}
+      
+    
     </article>
   )
 })

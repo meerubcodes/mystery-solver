@@ -65,7 +65,6 @@ function App() {
   const [selectedSuspect, setSelectedSuspect] = useState(null)
   const [investigatedClues, setInvestigatedClues] = useState([])
   const [caseSolved, setCaseSolved] = useState(false)
-  const [showDetails , setShowDetails] = useState(false)
   const [wrongAnswer, setWrongAnswer] = useState(false)
   const [score, setScore] = useState(0)
   const [newClueMessage, setNewClueMessage] = useState(false)
@@ -89,12 +88,8 @@ function App() {
       return [...previousClues, clueId]
     })
   }, [])
-  const showInfo = (showDetails)=>{
-    setShowDetails(!showDetails);
-  }
-   
  
-
+   
   const selectSuspect = useCallback((suspectId) => {
     setSelectedSuspect(suspectId)
     setWrongAnswer(false)
@@ -137,7 +132,7 @@ function App() {
         score={score}
         count = {investigatedClues.length}
         total = {caseData.clues.length}
-        info = {showInfo}
+  
       />
 
       {newClueMessage && !caseSolved && (
@@ -156,7 +151,6 @@ function App() {
               clue={clue}
               isInvestigated={investigatedClues.includes(clue.id)}
               onInvestigate={investigateClue}
-              moreInfo = {clue.info}
             />
           ))}
         </div>
