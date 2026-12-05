@@ -3,7 +3,8 @@ import { memo } from 'react'
 const ClueCard = memo(function ClueCard({
   clue,
   isInvestigated,
-  onInvestigate
+  onInvestigate ,
+  moreInfo
 }) {
   return (
     <article className={`clue-card ${isInvestigated ? 'investigated' : ''}`}>
@@ -29,6 +30,7 @@ const ClueCard = memo(function ClueCard({
           Investigate
         </button>
       )}
+      <button className='investigate-button' onClick={moreInfo}>View Details</button>
     </article>
   )
 })

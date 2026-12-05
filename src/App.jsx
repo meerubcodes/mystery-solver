@@ -13,6 +13,7 @@ const caseData = {
       name: 'Sara',
       role: 'Family Friend',
       description: 'Sara was sitting in the living room during the evening.'
+  
     },
     {
       id: 2,
@@ -33,24 +34,28 @@ const caseData = {
       title: 'The Broken Window',
       description:
         'A small window near the study room was found open, but there was no broken glass.',
+      info : 'The window was slightly open from the inside. There were no scratches or signs of forced entry. Dust on the window frame appeared undisturbed',
     },
     {
       id: 2,
       title: 'The Muddy Footprint',
       description:
         'A muddy footprint was found near the study room. It looked like a size 9 shoe.',
+      info : 'The footprint was found close to the study room door. The mud was still slightly wet. Investigators noticed a small leaf stuck in the tread pattern',
     },
     {
       id: 3,
       title: 'The Security Camera',
       description:
         'The security camera stopped recording for almost ten minutes during the evening.',
+      info :'The camera stopped recording because its power cable had been disconnected. The cable was found behind a cabinet, and there were fingerprints on the plug',
     },
     {
       id: 4,
       title: 'The Shoes',
       description:
         'Ahmed was wearing size 9 shoes, and there was fresh mud on them.',
+    info : 'Ahmad shoes had a similar tread pattern to the footprint. However, the leaf found in the footprint did not match any leaves near the house entrance',
     }
   ],
   solution: 2
@@ -60,6 +65,7 @@ function App() {
   const [selectedSuspect, setSelectedSuspect] = useState(null)
   const [investigatedClues, setInvestigatedClues] = useState([])
   const [caseSolved, setCaseSolved] = useState(false)
+  const [showDetails , setShowDetails] = useState(false)
   const [wrongAnswer, setWrongAnswer] = useState(false)
   const [score, setScore] = useState(0)
   const [newClueMessage, setNewClueMessage] = useState(false)
@@ -83,6 +89,9 @@ function App() {
       return [...previousClues, clueId]
     })
   }, [])
+  const showInfo = (showDetails)=>{
+    setShowDetails(!showDetails);
+  }
    
  
 
@@ -127,6 +136,8 @@ function App() {
         story={caseData.story}
         score={score}
         count = {investigatedClues.length}
+        total = {caseData.clues.length}
+        info = {showInfo}
       />
 
       {newClueMessage && !caseSolved && (
@@ -145,6 +156,7 @@ function App() {
               clue={clue}
               isInvestigated={investigatedClues.includes(clue.id)}
               onInvestigate={investigateClue}
+              moreInfo = {clue.info}
             />
           ))}
         </div>
